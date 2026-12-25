@@ -1,9 +1,9 @@
 // The whole car as sound, made sample by sample: six cylinders firing into two pipes, intake, tyres, stones, wind, knocks.
 class Car extends AudioWorkletProcessor {
   constructor() {
-    super(); this.p = { rpm: 950, load: 0, speed: 0, slip: 0, slipF: 0, dirt: 1, off: 0, vol: 1, lim: 0, air: 0, near: 1 }; this.t = { ...this.p }; this.ph = 0; this.cyl = 0; this.seed = 1234567; this.knock = []; this.pops = 0
+    super(); this.p = { rpm: 950, load: 0, speed: 0, slip: 0, slipF: 0, dirt: 1, off: 0, vol: 1, lim: 0, air: 0, near: 1, scr: 0, rock: 0 }; this.t = { ...this.p }; this.ph = 0; this.cyl = 0; this.seed = 1234567; this.knock = []; this.pops = 0
     const D = (n) => ({ b: new Float32Array(4096), i: 0, n, lp: 0 }); this.pipe = [D(205), D(243)]; this.col = [D(61), D(73)]; this.pulse = [0, 0]; this.pv = [0, 0]; this.vary = [1, 0.93, 1.05, 0.96, 1.04, 0.98]
-    this.hp = 0; this.hx = 0; this.lp1 = 0; this.lp2 = 0; this.f = {}; for (const k of ['intake', 'roll', 'roll2', 'stone', 'sq', 'sq2', 'wind', 'body', 'rub']) this.f[k] = [0, 0]; this.stone = 0; this.sqp = 0; this.jit = 0; this.whine = 0; this.w2 = 0
+    this.hp = 0; this.hx = 0; this.lp1 = 0; this.lp2 = 0; this.f = {}; for (const k of ['intake', 'roll', 'roll2', 'stone', 'sq', 'sq2', 'wind', 'body', 'rub', 'scr', 'scr2']) this.f[k] = [0, 0]; this.stone = 0; this.sqp = 0; this.jit = 0; this.whine = 0; this.w2 = 0
     this.port.onmessage = (e) => { const d = e.data; if (d.hit) { this.knock.push({ a: d.hit, t: 0, f: 60 + Math.random() * 40, r: d.rail ? 1 : 0 }); if (this.knock.length > 6) this.knock.shift(); return } if (d.shift) { this.cut = d.shift; return } Object.assign(this.t, d) }
   }
   rnd() { this.seed = (this.seed * 16807) % 2147483647; return this.seed / 1073741823.5 - 1 }
@@ -36,9 +36,10 @@ class Car extends AudioWorkletProcessor {
       if (Math.abs(N2) > 1 - (0.0012 + 0.010 * v + 0.010 * Math.min(1, P.slip)) * d) this.stone = 0.5 + 0.5 * Math.abs(N); this.stone *= 0.986; roll += this.bp('stone', this.stone * N, 1900 + 900 * N2 * 0.2, 1.8) * 0.30 * d * Math.min(1, v * 3)
       const s = Math.min(1.4, P.slip), rub = this.bp('rub', N, 520 + 380 * Math.min(1, s), 0.8) * s * (0.20 * d + 0.05 * tar) * Math.min(1, P.speed / 6)
       this.sqp += (640 + 210 * Math.min(1, P.slip * 0.8) + 60 * this.jit * 6 + P.speed * 2) / sr; const tone = Math.sin(this.sqp * 6.283 + 1.4 * Math.sin(this.sqp * 6.283 * 0.5)); const sq = (this.bp('sq', N + tone * 0.16, 760 + 120 * s, 9) * 0.20 + this.bp('sq2', N2, 1240, 7) * 0.06) * Math.max(0, s - 0.12) * tar * Math.min(1, P.speed / 8)
+      const sc = P.scr > 0.01 ? P.scr * (P.rock * (this.bp('scr', N * (0.6 + 0.4 * Math.sin(this.sqp * 0.9)), 620 + 260 * N2 * 0.3, 0.8) * 0.55) + (1 - P.rock) * (this.bp('scr2', N, 2300, 5) * 0.30 + this.bp('scr', N2, 940, 2) * 0.22)) : 0
       const wind = this.bp('wind', N2, 260 + 700 * v, 0.6) * v * v * 0.30
       let kn = 0; for (const q of this.knock) { q.t += 1 / sr; kn += (Math.sin(6.283 * q.f * q.t * (1 - q.t * 0.8)) * Math.exp(-q.t * 15) + N * Math.exp(-q.t * 38) * 0.8 + (q.r ? Math.sin(6.283 * 910 * q.t) * Math.exp(-q.t * 9) * 0.25 : 0)) * q.a }
-      const a = e * 0.62 + inA + wh, r = (roll * 0.42 + rub + sq) * g + wind, o = Math.tanh((a * P.near + r + kn * 0.7) * 1.05) * P.vol
+      const a = e * 0.62 + inA + wh, r = (roll * 0.42 + rub + sq + sc) * g + wind, o = Math.tanh((a * P.near + r + kn * 0.7) * 1.05) * P.vol
       L[i] = o + (inA * 0.25 + rub * 0.12) * P.vol; R[i] = o - (inA * 0.25 + rub * 0.12) * P.vol
     }
     this.knock = this.knock.filter((q) => q.t < 0.6); return true
