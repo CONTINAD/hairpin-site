@@ -4,6 +4,7 @@ HAIRPIN: what is in it and where it comes from
 - Tree sprays, ferns and leaves: our own, made with `tools/flora`.
 - Ground, bark, road and rock surfaces, and the two skies: Poly Haven, CC0 (dirt, dry_decay_leaves, brown_mud_dry, asphalt_02, rock_face_03, aerial_grass_rock, evening_road_01_puresky and others). polyhaven.com/license
 - Garage brick and floor surfaces, and the things standing in it: Poly Haven, CC0 (metal_tool_chest, old_tyre, metal_toolbox, steel_frame_shelves_01, metal_jerrycan_green, old_military_compressor, desk_lamp_arm_01, metal_stool_02, hanging_industrial_lamp, barrel_03, wall_clock, propane_tank, hand_truck).
+- Oak and linen on the things in the car cases: Poly Haven, CC0 (oak_veneer_01, rough_linen).
 - Letters: Overpass, SIL Open Font License 1.1.
 - three.js, MIT.
 - Engine, tyres, wind and every other sound: worked out live in the browser, no recordings.

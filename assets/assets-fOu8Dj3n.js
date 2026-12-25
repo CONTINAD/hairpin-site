@@ -1,0 +1,1 @@
+export{T as glb}from"./game-BwMyz_PL.js";
